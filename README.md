@@ -6,13 +6,9 @@ How useful is a large pretrained forecasting model in finance? This project test
 
 ## How it was tested
 
-The risk study, the largest of the three:
-
-![Prices go to Chronos-2 and to classical models; 265 variants are compared on 2021–24; the final models, tests and margins are fixed; then one final test on 2025–26 data](docs/pipeline.svg)
-
 - **The rules came first.** In every study the criteria for success were fixed before the test data was used.
 - **Every attempt is counted.** 238 trials in the stock selection study and 265 in the risk study are logged, and the tests are corrected for multiple comparisons.
-- **The final test ran once.** The code refuses to open the 2025–26 data a second time.
+- **The final test ran once.** The risk models were chosen on 2021–24 and then tested on 2025–26. The code refuses to run that test a second time.
 
 ## Results
 
