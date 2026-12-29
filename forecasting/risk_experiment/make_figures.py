@@ -2,7 +2,8 @@
 
   .venv/bin/python forecasting/risk_experiment/make_figures.py [dev|holdout]
 
-Reads forecasting/risk_experiment/results/<period>/comparisons.csv; writes docs/figures/risk_<period>_*.png.
+Reads forecasting/risk_experiment/results/<period>/comparisons.csv; writes docs/figures/risk_<period>_*.png
+and, for the holdout, docs/figures/holdout_overview.png (the README figure).
 """
 import sys
 from pathlib import Path
@@ -76,12 +77,46 @@ def regimes(C: pd.DataFrame, period: str, out: Path):
     plt.close(fig)
 
 
+def overview(C: pd.DataFrame, out: Path):
+    """README figure: the frozen Chronos arm against each classical model, holdout, 95% intervals. The first row
+    of each use is the best classical model."""
+    uses = {"U1": "Value at risk (VaR/ES)", "U3": "Minimum-variance portfolio", "U4": "Hedging with index futures"}
+    ink, sub = "#1b2733", "#4c5a67"
+    P = C[(C["regime"] == "pooled") & C["use"].isin(uses)]
+    with plt.rc_context({"font.family": "sans-serif", "font.sans-serif": ["Arial", "DejaVu Sans"],
+                         "text.color": ink, "axes.labelcolor": sub, "xtick.color": sub, "ytick.color": ink}):
+        fig, axes = plt.subplots(1, 3, figsize=(12, 3.1))
+        for ax, (use, title) in zip(axes, uses.items()):
+            d = P[P["use"] == use].reset_index(drop=True)
+            y = [2 - i for i in range(len(d))]
+            for yi, r in zip(y, d.itertuples()):
+                ax.plot([r.lo_pct, r.hi_pct], [yi, yi], color="#257de0", lw=2.5, solid_capstyle="round")
+                ax.plot(r.diff_pct, yi, "o", color="#257de0", ms=8)
+            ax.axvline(0, color=ink, lw=1.2)
+            lim = 1.1 * max(d["lo_pct"].abs().max(), d["hi_pct"].abs().max())
+            ax.set_xlim(-lim, lim)
+            ax.set_ylim(-0.5, 2.5)
+            ax.set_yticks(y)
+            ax.set_yticklabels([LABEL[r] + ("\n(best classical)" if i == 0 else "") for i, r in enumerate(d["ref"])], fontsize=10.5)
+            ax.set_title(title, fontsize=12.5, fontweight="bold", loc="left", pad=10)
+            ax.set_xlabel("\u2190 Chronos better      loss, %      worse \u2192", fontsize=10)
+            ax.tick_params(length=0)
+            ax.grid(axis="x", color="#e6ebf0")
+            ax.set_axisbelow(True)
+            ax.spines[["top", "right", "left", "bottom"]].set_visible(False)
+        fig.tight_layout(w_pad=2.5)
+        fig.savefig(out / "holdout_overview.png", dpi=180)
+        plt.close(fig)
+
+
 def main(period: str = "dev"):
     C = pd.read_csv(HERE / "results" / period / "comparisons.csv")
     out = ROOT / "docs" / "figures"
     out.mkdir(parents=True, exist_ok=True)
     forest(C, period, out)
     regimes(C, period, out)
+    if period == "holdout":
+        overview(C, out)
     print("written:", sorted(p.name for p in out.glob(f"risk_{period}_*.png")))
 
 

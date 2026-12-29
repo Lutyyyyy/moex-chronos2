@@ -1,71 +1,62 @@
-# MOEX × Chronos-2
+# Chronos-2 on the Moscow Exchange
 
-Can a pretrained time-series foundation model, [Chronos-2](https://arxiv.org/abs/2510.15821), beat standard
-quant tools on Moscow Exchange stocks? The model is tried zero-shot, calibrated, mixed with classical
-models and LoRA fine-tuned. The repo runs three studies, each with success criteria written down before
-the test data was touched and a holdout period opened only at the end.
+How useful is a large pretrained forecasting model in finance? This project tests [Chronos-2](https://arxiv.org/abs/2510.15821) on Moscow Exchange stocks in three studies: price direction, stock selection and risk. It includes the data pipeline, fine-tuning, and a comparison with the standard tools for each job.
 
-| Study | Question | Answer |
+**Main finding:** Chronos-2 is most useful for risk. Mixed with a classical model, it matches the best classical models for value at risk and hedging, confirmed in a single final test on 2025–26 data.
+
+## How it was tested
+
+The risk study, the largest of the three:
+
+![Prices go to Chronos-2 and to classical models; 265 variants are compared on 2021–24; the final models, tests and margins are fixed; then one final test on 2025–26 data](docs/pipeline.svg)
+
+- **The rules came first.** In every study the criteria for success were fixed before the test data was used.
+- **Every attempt is counted.** 238 trials in the stock selection study and 265 in the risk study are logged, and the tests are corrected for multiple comparisons.
+- **The final test ran once.** The code refuses to open the 2025–26 data a second time.
+
+## Results
+
+| Study | Question | What came out |
 |---|---|---|
-| **1. Directional accuracy** ([directional_experiment](forecasting/directional_experiment/README.md)) | Does Chronos-2 predict the *sign* of the next return? | **No.** A replicated null across ~10 axes: resolution, grouping, price adjustment, context length, sectors, lead-lag. |
-| **2. Return alpha** ([alpha_experiment](forecasting/alpha_experiment/README.md)) | Do its quantile forecasts rank stocks well enough for a profitable long-short book? | **No tradable alpha.** The rank IC is real (0.07 on 2021–23, 0.09 on 2024), but it is mostly known factors (low-vol, momentum, AR(1)) in disguise. The Chronos-specific part has net Sharpe −0.38 and no spanning alpha. |
-| **3. Risk** ([risk_experiment](forecasting/risk_experiment/README.md)) | Does it help with VaR/ES, vol targeting, minimum-variance portfolios or hedging? | **Parity, no advantage** (pre-registered holdout 2025–26). Not worse than the best classical model for VaR/ES and hedging (both non-inferiority claims pass, p < 1e-5), with the best point estimate in both, but no "better than" claim survives the multiple-testing correction. Dev-period edges (calm-day VaR, LoRA fine-tuning) shrank or vanished out of sample. |
+| [1. Direction](forecasting/directional_experiment/README.md) | Will the price go up or down? | At chance level: right 46–51 % of the time on average per run, across price intervals, history lengths and groups of stocks |
+| [2. Stock selection](forecasting/alpha_experiment/README.md) | Can its forecasts rank stocks, and does that pay? | It ranks stocks (rank correlation with later returns 0.07–0.09), mostly through known effects such as momentum and low volatility; what it adds beyond them does not cover trading costs |
+| [3. Risk](forecasting/risk_experiment/README.md) | Does it help with risk forecasts, portfolios and hedges? | Level with the best classical model for value at risk and hedging; for minimum-variance portfolios the simple EWMA model had the lowest risk |
 
-Short version: **[docs/summary.md](docs/summary.md)** (two pages). Synthesis of all three studies:
-**[FINDINGS.md](FINDINGS.md)**. Paper-style report with figures: **[docs/report/report.pdf](docs/report/report.pdf)** (8 pages).
+As a volatility model, Chronos-2 had a lower forecast error than EWMA, GARCH and HAR on 2021–24 (0.50 against 0.65–0.85, QLIKE); a pooled log-HAR model did about as well (0.46).
 
-![Chronos vs classical risk models, holdout](docs/figures/risk_holdout_forest.png)
+The final test of the risk study:
 
-_Risk study, holdout 2025-01 → 2026-09 (opened once): loss difference of the frozen Chronos arm vs the best
-classical model and the standard baselines, with 95% confidence intervals (left of 0 means Chronos is better)._
+![Loss of Chronos relative to each classical model for value at risk, minimum-variance portfolios and hedging, with 95 % intervals](docs/figures/holdout_overview.png)
 
-## How the studies were run
-- **Protocol:** all selection on a development period, with success criteria fixed before the test data was
-  used; every variant tried is logged in a trial ledger (238 trials in the alpha study, 265 in the risk
-  study); multiple testing corrected with Benjamini-Hochberg or Holm. The risk study's pre-registration was
-  committed before its holdout was opened, the holdout was evaluated once with code that refuses a second run,
-  and its claims are split into "better than weak baselines", "better than the best classical model" and
-  "not worse" (non-inferiority with margins fixed on dev).
-- **Tests:** Diebold-Mariano and Giacomini-White with Newey-West errors; FZ0 and Acerbi-Szekely for VaR/ES;
-  Kupiec and Christoffersen coverage tests; performance fees for vol targeting; Fama-MacBeth and spanning
-  regressions for alpha.
-- **Models:** Chronos-2 in univariate, cross-learning, multivariate and covariate modes, calibrated, mixed with
-  classical models, and LoRA fine-tuned on Colab with yearly refits trained only on past data. Classical
-  rivals: EWMA/RiskMetrics, GARCH(-t), filtered historical simulation, HAR and log-HAR, rolling OLS beta,
-  momentum / reversal / low-vol factors.
-- **Data issues handled** (own pipeline on MOEX AlgoPack, with tests): the feed's daily close is an
-  evening-session print, so daily prices are rebuilt from main-session 10-minute bars; dividend adjustment
-  timing, including an announced dividend that was never paid; holiday forward-fill removed (it created zero
-  returns); futures returns masked across contract rolls; the Epps bias of realized covariance from
-  asynchronous 10-minute trades.
-- Problems found during the work, and what each would have turned into without the check that caught it, are
-  listed in [FINDINGS](FINDINGS.md#what-the-safeguards-caught).
+Each dot compares Chronos, mixed with a classical model, with one classical model alone; bars are 95 % intervals. An interval that includes zero means no clear difference. The two that do not, both against GARCH models, did not pass the stricter rules fixed in advance.
 
-## Repository layout
+The final test also showed which development results hold up: the gain from fine-tuning, seen in 21 of 22 variants, did not carry over to 2025–26. Details: [Findings](FINDINGS.md).
+
+## Limits
+
+- One market and one period: Moscow stocks, 2020–2026, chosen by current liquidity, so companies that disappeared are missing.
+- The final test is short. A small advantage could have been missed.
+- Part of the 2025–26 period had been used once before, to check the direction forecasts of study 1. No risk model was chosen on it.
+- It is not known whether Chronos-2 saw Moscow prices in its training.
+
+## Read more
+
+- [Summary](docs/summary.md), two pages, and [report](docs/report/report.pdf), eight pages
+- [Findings](FINDINGS.md): all three studies in detail, and [the mistakes the checks caught](FINDINGS.md#what-the-safeguards-caught)
+
+## Use
+
 ```
-data_pipeline/            MOEX AlgoPack extraction: candles, covariates, universe selection, price adjustment; tests
-forecasting/
-  directional_experiment/          study 1: report, runner + cell library, 71 configs, per-run results/
-  alpha_experiment/                study 2: code, tests, pre-registration, results/
-  risk_experiment/                 study 3: code, tests, Colab LoRA bundle builder, results/
-docs/                     2-page summary (summary.md), PDF report (report/, LaTeX source + figure script), figures
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt     # Python 3.12
+.venv/bin/python -m pytest data_pipeline forecasting/alpha_experiment/tests forecasting/risk_experiment/tests
 ```
 
-An earlier fine-tuning attempt through AutoGluon was paused and is not part of this repo (see
-the study 1 report, [directional_experiment](forecasting/directional_experiment/README.md)). Study 3's LoRA fine-tuning replaces it.
+The tests run without market data. Repeating the studies needs a key for MOEX AlgoPack, whose data may not be redistributed; result tables are in each study's `results/`.
 
-## Reproducing
-Install with `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt` (Python 3.12).
-
-No market data is included, because MOEX AlgoPack data can't be redistributed. With an AlgoPack key in
-`data_pipeline/.env`:
-1. **Data:** run `data_pipeline/` (see [docs/usage.md](data_pipeline/docs/usage.md)).
-2. **Directional accuracy:** in `forecasting/directional_experiment/run.ipynb`, point `CONFIG_PATH` at a file under `configs/`.
-3. **Alpha study:** `forecasting/alpha_experiment/run_all.sh`.
-4. **Risk study:** `forecasting/risk_experiment/risk_run.py <stage>` (stages are listed at the end of the
-   file). LoRA runs in Colab from a generated bundle (`colab/make_bundle.py`).
-5. **Tests** (offline, no data needed): `pytest data_pipeline forecasting/alpha_experiment/tests
-   forecasting/risk_experiment/tests`.
-
-Result tables (small CSVs) are committed under each study's `results/`. Figures regenerate with
-`forecasting/risk_experiment/make_figures.py`.
+| Folder | What is in it |
+|---|---|
+| `data_pipeline/` | Download and cleaning of the prices ([how to run](data_pipeline/docs/usage.md)) |
+| `forecasting/directional_experiment/` | Study 1: open `run.ipynb` and set `CONFIG_PATH` to a file in `configs/` |
+| `forecasting/alpha_experiment/` | Study 2: `run_all.sh` |
+| `forecasting/risk_experiment/` | Study 3: `risk_run.py <stage>`, stages at the end of the file; fine-tuning runs in Colab from `colab/make_bundle.py`; figures: `make_figures.py holdout` |
+| `docs/` | Summary, report and figures |

@@ -4,8 +4,9 @@
 Moscow Exchange stocks: for direction, for alpha, or for risk?
 
 **Answer.** No edge in any of the three. For risk, it reaches the level of the best classical models (a
-confirmed non-inferiority result), but not beyond. Every claim was pre-registered and tested on data held out
-until the end, and the held-out data overturned two promising dev-period results.
+confirmed non-inferiority result), but not beyond. Success criteria were fixed before the test data was used.
+The risk study's claims were pre-registered and tested once on a 2025–26 holdout, which overturned two promising
+dev-period results.
 
 ## The three studies
 

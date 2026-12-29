@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1608 352" font-family="-apple-system,Helvetica Neue,Arial,sans-serif" fill="#1b2733"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#222"/></marker></defs><rect width="1608" height="352" fill="#fff"/><rect x="16" y="16" width="1072" height="320" rx="34" fill="none" stroke="#222" stroke-width="2" stroke-dasharray="9 7"/><text x="44" y="54" font-size="20" font-weight="600">Development, 2021–24</text>
+<path d="M228 190H254V130H280" fill="none" stroke="#222" stroke-width="2" marker-end="url(#a)"/>
+<path d="M254 190V250H280" fill="none" stroke="#222" stroke-width="2" marker-end="url(#a)"/>
+<path d="M530 130H556V190H582" fill="none" stroke="#222" stroke-width="2" marker-end="url(#a)"/>
+<path d="M530 250H556V190" fill="none" stroke="#222" stroke-width="2"/>
+<path d="M800 190H842" fill="none" stroke="#222" stroke-width="2" marker-end="url(#a)"/>
+<path d="M1064 190H1126" fill="none" stroke="#222" stroke-width="2" marker-end="url(#a)"/>
+<path d="M1330 190H1372" fill="none" stroke="#222" stroke-width="2" marker-end="url(#a)"/>
+<rect x="40" y="138" width="188" height="104" rx="12" fill="#fff" stroke="#222" stroke-width="2"/><g transform="translate(52,170)"><g fill="#fff" stroke="#6a4ce2" stroke-width="2.5"><path d="M4 8v24c0 7 30 7 30 0V8"/><ellipse cx="19" cy="8" rx="15" ry="5.5"/><path d="M4 16c0 7 30 7 30 0M4 24c0 7 30 7 30 0"/></g></g>
+<text x="100" y="173" font-size="21" font-weight="600">Prices</text>
+<text x="100" y="197" font-size="17" fill="#4c5a67">Moscow</text>
+<text x="100" y="221" font-size="17" fill="#4c5a67">Exchange</text>
+<rect x="282" y="90" width="248" height="80" rx="12" fill="#fff" stroke="#222" stroke-width="2"/><g transform="translate(294,110)"><g fill="none" stroke="#257de0" stroke-width="2.5"><path d="M7 9L19 20M7 31L19 20M19 20H31"/><g fill="#fff"><circle cx="7" cy="9" r="5"/><circle cx="7" cy="31" r="5"/><circle cx="32" cy="20" r="5"/></g><circle cx="19" cy="20" r="5" fill="#257de0"/></g></g>
+<text x="342" y="125" font-size="21" font-weight="600">Chronos-2</text>
+<text x="342" y="149" font-size="17" fill="#4c5a67">as is, fine-tuned, mixed</text>
+<rect x="282" y="210" width="248" height="80" rx="12" fill="#fff" stroke="#222" stroke-width="2"/><g transform="translate(294,230)"><path d="M3 4v32h33" fill="none" stroke="#257de0" stroke-width="2.5"/><path d="M7 30C15 30 14 10 20 10S26 30 34 30" fill="none" stroke="#257de0" stroke-width="2.5"/></g>
+<text x="342" y="245" font-size="21" font-weight="600">Classical</text>
+<text x="342" y="269" font-size="17" fill="#4c5a67">GARCH, HAR, EWMA</text>
+<rect x="584" y="138" width="216" height="104" rx="12" fill="#fff" stroke="#222" stroke-width="2"/><g transform="translate(596,170)"><circle cx="16" cy="17" r="12" fill="#fff" stroke="#f47230" stroke-width="3"/><path d="M25 26l10 10" stroke="#f47230" stroke-width="5" stroke-linecap="round"/><path d="M10 14h12M10 20h12" stroke="#f47230" stroke-width="2.5"/></g>
+<text x="644" y="173" font-size="21" font-weight="600">Compare</text>
+<text x="644" y="197" font-size="17" fill="#4c5a67">265 variants,</text>
+<text x="644" y="221" font-size="17" fill="#4c5a67">every one logged</text>
+<rect x="844" y="138" width="220" height="104" rx="12" fill="#fff" stroke="#222" stroke-width="2"/><g transform="translate(856,170)"><path d="M10 18v-6a9 9 0 0118 0v6" fill="none" stroke="#c0392b" stroke-width="2.5"/><rect x="5" y="18" width="28" height="19" rx="4" fill="#fff" stroke="#c0392b" stroke-width="2.5"/><circle cx="19" cy="27" r="3" fill="#c0392b"/></g>
+<text x="904" y="173" font-size="21" font-weight="600">Fix the rules</text>
+<text x="904" y="197" font-size="17" fill="#4c5a67">final models, tests</text>
+<text x="904" y="221" font-size="17" fill="#4c5a67">and margins</text>
+<rect x="1128" y="138" width="202" height="104" rx="12" fill="#fff" stroke="#222" stroke-width="2"/><g transform="translate(1140,170)"><circle cx="19" cy="20" r="16" fill="#fff" stroke="#0f8f78" stroke-width="2.5"/><text x="19" y="27" font-size="20" font-weight="700" text-anchor="middle" fill="#0f8f78">1</text></g>
+<text x="1188" y="173" font-size="21" font-weight="600">Final test</text>
+<text x="1188" y="197" font-size="17" fill="#4c5a67">2025–26 data,</text>
+<text x="1188" y="221" font-size="17" fill="#4c5a67">opened once</text>
+<rect x="1374" y="138" width="216" height="104" rx="12" fill="#fff" stroke="#222" stroke-width="2"/><g transform="translate(1386,170)"><circle cx="19" cy="20" r="17" fill="#1f7a4d"/><path d="M10 20l7 7 12-14" fill="none" stroke="#fff" stroke-width="4"/></g>
+<text x="1434" y="173" font-size="21" font-weight="600">Result</text>
+<text x="1434" y="197" font-size="17" fill="#4c5a67">by use: risk,</text>
+<text x="1434" y="221" font-size="17" fill="#4c5a67">portfolio, hedging</text></svg>
